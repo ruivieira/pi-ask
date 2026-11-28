@@ -1,0 +1,47 @@
+version: 2
+updates:
+  # Dev dependencies (ESLint, Prettier, TypeScript) and the Pi peer package that
+  # the tests install to borrow its TypeScript loader.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "deps"
+    groups:
+      # One PR for the lint/format toolchain, which has to move together.
+      lint-and-format:
+        patterns:
+          - eslint
+          - "@eslint/*"
+          - typescript-eslint
+          - "@typescript-eslint/*"
+          - prettier
+          - globals
+      # Everything else in a single minor/patch PR; majors stay separate so a
+      # breaking bump is reviewed on its own.
+      minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # typescript-eslint supports TypeScript <6.1, so a TypeScript major bump
+      # cannot land until the linter does.
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "ci"
+    groups:
+      actions:
+        patterns:
+          - "*"
